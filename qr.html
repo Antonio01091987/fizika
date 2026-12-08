@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>QR-код для класса</title>
+<title>QR-код — Физика</title>
 <style>
   body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background:#fff; color:#1d2433;
          display:flex; min-height:100vh; align-items:center; justify-content:center; text-align:center; }
@@ -33,12 +33,13 @@
     .then(function (j) {
       if (!j.ok) throw new Error(j.error);
       $('cls').textContent = j.result.cls;
-      $('title').textContent = j.result.title + ' — наведите камеру телефона';
+      $('title').innerHTML = '';
+      [['kk', ' — телефон камерасын бағыттаңыз'], ['ru', ' — наведите камеру телефона']].forEach(function (x) { var d = document.createElement('div'); d.textContent = j.result.title[x[0]] + x[1]; $('title').appendChild(d); });
       $('url').textContent = url;
       var q = qrcode(0, 'M'); q.addData(url); q.make();
       $('qr').innerHTML = q.createSvgTag({ cellSize: 8, margin: 2, scalable: true });
     })
-    .catch(function (e) { $('cls').textContent = 'Ссылка не найдена'; $('title').textContent = e.message; });
+    .catch(function (e) { $('cls').textContent = 'Сілтеме табылмады / Ссылка не найдена'; $('title').textContent = e.message; });
 </script>
 </body>
 </html>

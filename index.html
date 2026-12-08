@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="kk">
 <head>
 <title>Физика — работа</title>
 <meta name="robots" content="noindex">
@@ -67,6 +67,17 @@
   .qrbar { width:240px; height:6px; background:var(--line); border-radius:4px; margin:0 auto 8px; overflow:hidden; }
   .qrbar div { height:100%; background:var(--c); width:100%; }
   .okbox { background:#d7f0e2; border-radius:10px; padding:12px 14px; font-weight:600; color:#14532d; margin-top:16px; text-align:center; }
+  .langs { display:flex; gap:8px; margin:0 0 14px; }
+  .langs button { margin:0; padding:9px 10px; font-size:15px; background:#e6e9f2; color:#1d2433; }
+  .langs button.on { background:var(--c); color:#fff; }
+  .mini { display:flex; justify-content:flex-end; gap:6px; margin-bottom:6px; }
+  .mini button { width:auto; margin:0; padding:5px 10px; font-size:13px; background:#e6e9f2; color:#1d2433; border-radius:8px; }
+  .mini button.on { background:var(--c); color:#fff; }
+  .wait { background:#fff7e6; border:1px solid #f3d595; border-radius:10px; padding:12px 14px; font-weight:600; margin:14px 0 4px; text-align:center; }
+  .rv { border-top:1px solid #eef0f5; padding:9px 0; font-size:15px; }
+  .rv .ok { color:var(--ok); font-weight:700; } .rv .no { color:var(--bad); font-weight:700; }
+  .rv .ans { color:#5b6478; margin-top:3px; }
+  h3 { font-size:17px; margin:18px 0 4px; }
   @media (max-width:560px) {
     .card { padding:16px; }
     table.t td, table.t th { padding:6px 3px; }
@@ -80,78 +91,75 @@
 
 <div id="modal" class="modal hidden">
   <div class="box">
-    <h2 id="mTitle">Перейти дальше?</h2>
+    <h2 id="mTitle"></h2>
     <p id="mText" class="sub" style="margin:6px 0 0"></p>
-    <div class="btns"><button id="mNo" class="ghost">Нет</button><button id="mYes">Да, дальше</button></div>
+    <div class="btns"><button id="mNo" class="ghost"></button><button id="mYes"></button></div>
   </div>
 </div>
 
 <div class="wrap">
 
-  <div id="loading" class="card"><p class="sub" style="margin:0">Загрузка…</p></div>
+  <div id="loading" class="card"><p class="sub" style="margin:0">Жүктелуде… / Загрузка…</p></div>
 
-  <!-- Вход -->
   <div id="start" class="card hidden">
+    <div class="langs"><button data-l="kk">Қазақша</button><button data-l="ru">Русский</button></div>
     <h1 id="sTitle"></h1>
     <p class="sub" id="sSub"></p>
-    <label class="f" for="surname">Фамилия</label>
+    <label class="f" for="surname" data-t="surname"></label>
     <input type="text" id="surname" autocomplete="family-name">
-    <label class="f" for="name">Имя</label>
+    <label class="f" for="name" data-t="name"></label>
     <input type="text" id="name" autocomplete="given-name">
-    <div class="rules">
-      ⚠️ <b>Правила:</b> вопросы идут по одному, вернуться к предыдущему нельзя. За каждое сворачивание браузера,
-      переход на другую вкладку или в другое приложение снимается <b>1 балл</b>.<span id="qrRule"> В конце покажите учителю QR-код со своего экрана — без него работа не засчитывается.</span>
-    </div>
+    <div class="rules" data-h="rules"></div>
     <div class="err" id="err1"></div>
-    <button id="btnStart">Начать</button>
+    <button id="btnStart" data-t="start"></button>
   </div>
 
-  <!-- Прогресс -->
   <div id="bar" class="bar hidden">
-    <div class="steps"><span id="st1">1. Тест</span><span id="st2">2. Рабочий лист</span></div>
+    <div class="mini"><button data-l="kk">ҚАЗ</button><button data-l="ru">РУС</button></div>
+    <div class="steps"><span id="st1" data-t="part1"></span><span id="st2" data-t="part2"></span></div>
     <div class="progress"><div id="prog"></div></div>
-    <div class="meta"><span id="who"></span><span><span id="pos"></span> · Штраф: <span class="pen" id="penCount">0</span></span></div>
+    <div class="meta"><span id="who"></span><span><span id="pos"></span> · <span data-t="penalty"></span>: <span class="pen" id="penCount">0</span></span></div>
   </div>
 
-  <!-- Вопрос / задание -->
   <div id="step" class="hidden">
     <div id="stepBox"></div>
     <div class="err" id="err2"></div>
-    <button id="btnAnswer">Ответить</button>
+    <button id="btnAnswer" data-t="answer"></button>
   </div>
 
-  <!-- Тест сдан -->
   <div id="testDone" class="card hidden">
-    <h2>Тест сдан ✅</h2>
-    <div class="row"><span>Балл за тест</span><b id="tScore"></b></div>
-    <div class="row"><span>Снято за уходы со страницы</span><b id="tPen"></b></div>
-    <p style="margin-top:16px">Теперь — <b>рабочий лист</b>: <span id="wsInfo">задания от простого к сложному</span>.
-      Задания тоже идут по одному, штраф за уход со страницы действует и здесь.</p>
+    <div class="mini"><button data-l="kk">ҚАЗ</button><button data-l="ru">РУС</button></div>
+    <h2 data-t="testSent"></h2>
+    <p id="wsInfo"></p>
     <div class="err" id="err3"></div>
-    <button id="btnToWs">Перейти к рабочему листу</button>
+    <button id="btnToWs" data-t="toWs"></button>
   </div>
 
-  <!-- Итог -->
   <div id="result" class="card hidden">
-    <h1>Работа завершена</h1>
-    <p class="sub" id="resWho"></p>
-    <div class="big" id="resTotal"></div>
-    <div class="row"><span>Тест</span><b id="resTest"></b></div>
-    <div class="row"><span>Рабочий лист</span><b id="resWs"></b></div>
-    <div class="row"><span>Снято за уходы со страницы (тест / рабочий лист)</span><b id="resPen"></b></div>
-    <div id="qrPart" class="hidden">
-      <p style="margin:16px 0 0"><b>Покажите этот QR-код учителю.</b></p>
+    <div class="mini"><button data-l="kk">ҚАЗ</button><button data-l="ru">РУС</button></div>
+    <div id="waitPart">
+      <h1 data-t="sentTitle"></h1>
+      <p class="sub" id="resWho"></p>
+      <div class="wait" data-t="sentMsg"></div>
+      <p style="margin:16px 0 0;text-align:center"><b data-t="showQr"></b></p>
       <div class="qr" id="qr"></div>
-      <div class="qrbar"><div id="qrBar"></div></div>
-      <p class="sub" style="text-align:center;margin:0 0 6px;font-size:14px">QR меняется каждые 5 секунд — фото или скриншот не подойдут.</p>
+      <p class="sub" style="text-align:center;margin:0 0 6px;font-size:14px" data-t="qrHint"></p>
     </div>
-    <div id="okPart" class="okbox hidden">✅ Учитель подтвердил работу</div>
-    <p id="sentPart" class="okbox hidden">Результат отправлен учителю.</p>
-    <button id="btnNew" class="ghost">Новая работа (для следующего ученика)</button>
+    <div id="resPart" class="hidden">
+      <h1 data-t="resTitle"></h1>
+      <p class="sub" id="resWho2"></p>
+      <div class="big" id="resTotal"></div>
+      <div class="row"><span data-t="test"></span><b id="resTest"></b></div>
+      <div class="row"><span data-t="ws"></span><b id="resWs"></b></div>
+      <div class="row"><span data-t="penBoth"></span><b id="resPen"></b></div>
+      <h3 data-t="part1"></h3><div id="rvTest"></div>
+      <h3 data-t="part2"></h3><div id="rvWs"></div>
+    </div>
+    <button id="btnNew" class="ghost" data-t="newWork"></button>
   </div>
 
-  <div id="fatal" class="card hidden"><h2>Не удалось открыть</h2><p class="sub" id="fatalText"></p>
-    <button id="btnRestart">Попробовать снова</button></div>
+  <div id="fatal" class="card hidden"><h2 data-t="fatal"></h2><p class="sub" id="fatalText"></p>
+    <button id="btnRestart" data-t="retry"></button></div>
 
 </div>
 
@@ -161,14 +169,86 @@
   var $ = function (id) { return document.getElementById(id); };
   var API = 'https://script.google.com/macros/s/AKfycbwvfYGdho_symEU3ZHTcn4_jdaQcrXRBXKD7i1FQpIi0U7YcD9q6U8N4Ee4HabYOf92/exec';
   var CODE = (new URLSearchParams(location.search).get('t') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-  var STORE_KEY = 'fizbot_' + CODE;
-  var view = null, local = null, busy = false, lastPenaltyAt = 0, current = null, M = zeroM();
+  var STORE_KEY = 'fizbot_' + CODE, LANG_KEY = 'fizbot_lang';
+
+  var T = {
+    ru: {
+      surname: 'Фамилия', name: 'Имя', start: 'Начать', loading: 'Загрузка…', part1: '1. Тест', part2: '2. Рабочий лист',
+      penalty: 'Штраф', answer: 'Ответить', sending: 'Отправка…',
+      rules: '⚠️ <b>Правила:</b> вопросы идут по одному, вернуться к предыдущему нельзя. За каждое сворачивание браузера, переход на другую вкладку или в другое приложение снимается <b>1 балл</b>. Язык заданий можно сменить в любой момент — ответы сохранятся.',
+      sub: '{cls} · Часть 1 — тест «{tt}» ({tm}). Часть 2 — рабочий лист «{wt}» ({wm}).',
+      testSent: 'Тест отправлен ✅', wsInfo: 'Теперь — <b>рабочий лист</b>: {n} заданий от простого к сложному, всего {wm}. Задания тоже идут по одному, штраф за уход со страницы действует и здесь.',
+      toWs: 'Перейти к рабочему листу',
+      sentTitle: 'Работа отправлена', sentMsg: 'Работа отправлена. Результаты будут доступны после подтверждения учителем.',
+      showQr: 'Покажите этот QR-код учителю.', qrHint: 'Не закрывайте страницу: результаты появятся здесь сами, когда учитель их откроет.',
+      resTitle: 'Ваши результаты', test: 'Тест', ws: 'Рабочий лист', penBoth: 'Снято за уходы со страницы (тест / рабочий лист)',
+      of: ' из ', q: 'Вопрос', task: 'Задание', yourAns: 'Ваш ответ', right: 'Верно', noAns: 'нет ответа', allRight: 'всё верно', empty: 'не выполнено',
+      newWork: 'Новая работа (для следующего ученика)', fatal: 'Не удалось открыть', retry: 'Попробовать снова',
+      noCode: 'В ссылке нет кода работы. Попросите у учителя ссылку целиком.', closed: 'Учитель закрыл приём работ по этой ссылке.',
+      needNames: 'Введите фамилию и имя.', net: 'Нет связи с сервером. Проверьте интернет.',
+      sendFail: 'Не удалось отправить: {e} Проверьте интернет и нажмите ещё раз.',
+      penHidden: 'Вы свернули браузер или открыли другую вкладку', penBlur: 'Вы переключились на другое окно',
+      penMsg: '{r}: −1 балл. Снято в этой части: {n}', penBack: 'Вы закрывали страницу. Снято в этой части: {n}',
+      emptyAns: 'Вы ничего не ответили. ', partial: 'Заполнены не все поля, пустые не засчитываются. ',
+      noBackQ: 'Вернуться к этому вопросу будет нельзя.', noBackT: 'Вернуться к этому заданию будет нельзя.',
+      sendTest: 'Отправить тест?', sendWs: 'Отправить рабочий лист?', nextQ: 'Перейти к следующему вопросу?', nextT: 'Перейти к следующему заданию?',
+      yesSend: 'Да, отправить', yesNext: 'Да, дальше', no: 'Нет', number: 'число',
+      newAsk: 'Начать новую работу?', newWait: 'QR-код этой работы исчезнет. Учитель уже отсканировал его?', newDone: 'Экран с результатом закроется.', yesNew: 'Да, новая работа',
+      qrFail: 'QR-код не загрузился. Обновите страницу.'
+    },
+    kk: {
+      surname: 'Тегі', name: 'Аты', start: 'Бастау', loading: 'Жүктелуде…', part1: '1. Тест', part2: '2. Жұмыс парағы',
+      penalty: 'Айыппұл', answer: 'Жауап беру', sending: 'Жіберілуде…',
+      rules: '⚠️ <b>Ережелер:</b> сұрақтар бір-бірден беріледі, алдыңғысына қайту мүмкін емес. Браузерді жиыстырған, басқа бетке немесе басқа қолданбаға ауысқан сайын <b>1 ұпай</b> алынады. Тапсырмалар тілін кез келген уақытта ауыстыруға болады — жауаптар сақталады.',
+      sub: '{cls} · 1-бөлім — «{tt}» тесті ({tm}). 2-бөлім — «{wt}» жұмыс парағы ({wm}).',
+      testSent: 'Тест жіберілді ✅', wsInfo: 'Енді — <b>жұмыс парағы</b>: оңайдан қиынға қарай {n} тапсырма, барлығы {wm}. Тапсырмалар да бір-бірден беріледі, беттен шыққаны үшін айыппұл мұнда да бар.',
+      toWs: 'Жұмыс парағына өту',
+      sentTitle: 'Жұмыс жіберілді', sentMsg: 'Жұмыс жіберілді. Нәтижелер мұғалім растағаннан кейін қолжетімді болады.',
+      showQr: 'Осы QR-кодты мұғалімге көрсетіңіз.', qrHint: 'Бетті жаппаңыз: мұғалім нәтижелерді ашқанда, олар осында өздігінен шығады.',
+      resTitle: 'Сіздің нәтижелеріңіз', test: 'Тест', ws: 'Жұмыс парағы', penBoth: 'Беттен шыққаны үшін алынды (тест / жұмыс парағы)',
+      of: ' / ', q: 'Сұрақ', task: 'Тапсырма', yourAns: 'Сіздің жауабыңыз', right: 'Дұрыс жауап', noAns: 'жауап жоқ', allRight: 'бәрі дұрыс', empty: 'орындалмаған',
+      newWork: 'Жаңа жұмыс (келесі оқушы үшін)', fatal: 'Ашу мүмкін болмады', retry: 'Қайта көру',
+      noCode: 'Сілтемеде жұмыс коды жоқ. Мұғалімнен сілтемені толық сұраңыз.', closed: 'Мұғалім бұл сілтеме бойынша жұмыс қабылдауды жапты.',
+      needNames: 'Тегіңіз бен атыңызды енгізіңіз.', net: 'Сервермен байланыс жоқ. Интернетті тексеріңіз.',
+      sendFail: 'Жіберу мүмкін болмады: {e} Интернетті тексеріп, қайта басыңыз.',
+      penHidden: 'Сіз браузерді жиыстырдыңыз немесе басқа бетті аштыңыз', penBlur: 'Сіз басқа терезеге ауыстыңыз',
+      penMsg: '{r}: −1 ұпай. Осы бөлімде алынды: {n}', penBack: 'Сіз бетті жаптыңыз. Осы бөлімде алынды: {n}',
+      emptyAns: 'Сіз ештеңе жауап бермедіңіз. ', partial: 'Барлық өріс толтырылмаған, бос өрістер есептелмейді. ',
+      noBackQ: 'Бұл сұраққа қайта оралу мүмкін болмайды.', noBackT: 'Бұл тапсырмаға қайта оралу мүмкін болмайды.',
+      sendTest: 'Тестті жіберу керек пе?', sendWs: 'Жұмыс парағын жіберу керек пе?', nextQ: 'Келесі сұраққа өту керек пе?', nextT: 'Келесі тапсырмаға өту керек пе?',
+      yesSend: 'Иә, жіберу', yesNext: 'Иә, әрі қарай', no: 'Жоқ', number: 'сан',
+      newAsk: 'Жаңа жұмысты бастау керек пе?', newWait: 'Бұл жұмыстың QR-коды жоғалады. Мұғалім оны сканерледі ме?', newDone: 'Нәтиже экраны жабылады.', yesNew: 'Иә, жаңа жұмыс',
+      qrFail: 'QR-код жүктелмеді. Бетті жаңартыңыз.'
+    }
+  };
+  var lang = 'kk', info = null, view = null, local = null, busy = false, lastPenaltyAt = 0, current = null, M = zeroM(), pollTimer = null;
+  try { var sl = localStorage.getItem(LANG_KEY); if (sl === 'ru' || sl === 'kk') lang = sl; else lang = ''; } catch (e) { lang = ''; }
+
+  function t(k, vars) { var s = (T[lang] || T.ru)[k] || k; if (vars) Object.keys(vars).forEach(function (x) { s = s.split('{' + x + '}').join(vars[x]); }); return s; }
+  function pts(n) {
+    if (lang === 'kk') return n + ' ұпай';
+    var m = n % 10, h = n % 100;
+    return n + (m === 1 && h !== 11 ? ' балл' : (m >= 2 && m <= 4 && (h < 12 || h > 14) ? ' балла' : ' баллов'));
+  }
+  function applyStatic() {
+    document.documentElement.lang = lang;
+    document.querySelectorAll('[data-t]').forEach(function (el) { el.textContent = t(el.getAttribute('data-t')); });
+    document.querySelectorAll('[data-h]').forEach(function (el) { el.innerHTML = t(el.getAttribute('data-h')); });
+    document.querySelectorAll('[data-l]').forEach(function (el) { el.classList.toggle('on', el.getAttribute('data-l') === lang); });
+    if (info) {
+      $('sTitle').textContent = info.title[lang];
+      $('sSub').textContent = t('sub', { cls: info.cls, tt: info.testTitle[lang], tm: pts(info.testMax), wt: info.wsTitle[lang], wm: pts(info.wsMax) });
+      $('wsInfo').innerHTML = t('wsInfo', { n: info.wsCount, wm: pts(info.wsMax) });
+      document.title = info.title[lang];
+    }
+  }
 
   function zeroM() { return { moves: 0, downs: 0, keys: 0, untrusted: 0, copies: 0, pastes: 0 }; }
   function env() { return { webdriver: !!navigator.webdriver, ua: navigator.userAgent }; }
   function call(fn, arg) {
+    arg.lang = lang;
     return fetch(API, { method: 'POST', body: JSON.stringify({ fn: fn, arg: arg }) })
-      .catch(function () { throw new Error('Нет связи с сервером. Проверьте интернет.'); })
+      .catch(function () { throw new Error(t('net')); })
       .then(function (r) { return r.json(); })
       .then(function (j) { if (!j.ok) throw new Error(j.error); return j.result; });
   }
@@ -195,36 +275,51 @@
     lastPenaltyAt = now;
     local[penKey()]++; save();
     $('penCount').textContent = local[penKey()];
-    showWarn(reason + ': −1 балл. Снято в этой части: ' + local[penKey()]);
+    showWarn(t('penMsg', { r: t(reason), n: local[penKey()] }));
     call('penalty', { attempt: local.attempt, penalties: local[penKey()] }).catch(function () {});
   }
   function showWarn(text) {
     var w = $('warn'); w.textContent = text; w.style.display = 'block';
     clearTimeout(showWarn.t); showWarn.t = setTimeout(function () { w.style.display = 'none'; }, 5000);
   }
-  document.addEventListener('visibilitychange', function () {
-    if (document.visibilityState === 'hidden') penalize('Вы свернули браузер или открыли другую вкладку');
-  });
-  window.addEventListener('blur', function () { penalize('Вы переключились на другое окно'); });
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') penalize('penHidden'); });
+  window.addEventListener('blur', function () { penalize('penBlur'); });
 
   function ask(title, text, yesText) {
     return new Promise(function (resolve) {
-      $('mTitle').textContent = title; $('mText').textContent = text; $('mYes').textContent = yesText || 'Да';
+      $('mTitle').textContent = title; $('mText').textContent = text; $('mYes').textContent = yesText; $('mNo').textContent = t('no');
       $('modal').classList.remove('hidden');
       var done = function (v) { $('modal').classList.add('hidden'); $('mYes').onclick = $('mNo').onclick = null; resolve(v); };
       $('mYes').onclick = function () { done(true); };
       $('mNo').onclick = function () { done(false); };
     });
   }
-
   function show(id) {
     ['loading', 'start', 'step', 'testDone', 'result', 'fatal'].forEach(function (s) { $(s).classList.toggle('hidden', s !== id); });
     $('bar').classList.toggle('hidden', id !== 'step');
-    window.scrollTo(0, 0);
   }
   function fatal(text) { $('fatalText').textContent = text; show('fatal'); }
 
-  function render(v) {
+  // --- смена языка: та же попытка, ответы не сбрасываются ---
+  document.querySelectorAll('[data-l]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var l = b.getAttribute('data-l');
+      if (l === lang || busy) return;
+      lang = l;
+      try { localStorage.setItem(LANG_KEY, lang); } catch (e) {}
+      applyStatic();
+      if (!view || !local) return;
+      var keep = current, keepStep = view.stage + ':' + view.index;
+      busy = true;
+      call('setLang', { attempt: local.attempt }).then(function (v) {
+        busy = false;
+        render(v, view.stage + ':' + view.index === keepStep && v.stage + ':' + v.index === keepStep ? keep : null);
+      }).catch(function (e) { busy = false; showWarn(msg(e)); });
+    });
+  });
+
+  function render(v, keep) {
+    var sameStep = view && view.stage === v.stage && view.index === v.index;
     view = v;
     if (!local || local.attempt !== v.attempt) local = { attempt: v.attempt, testPen: 0, wsPen: 0 };
     local.testPen = Math.max(local.testPen, v.testPen || 0);
@@ -233,126 +328,131 @@
     $('who').textContent = v.surname + ' ' + v.name;
     $('st1').className = v.stage === 'test' ? 'on' : 'done';
     $('st2').className = v.stage === 'ws' ? 'on' : (v.stage === 'done' ? 'done' : '');
+    stopPoll();
     if (v.stage === 'test' || v.stage === 'ws') {
       $('penCount').textContent = local[penKey()];
-      $('pos').textContent = (v.stage === 'test' ? 'Вопрос ' : 'Задание ') + (v.index + 1) + ' из ' + v.total;
+      $('pos').textContent = (v.stage === 'test' ? t('q') : t('task')) + ' ' + (v.index + 1) + t('of') + v.total;
       $('prog').style.width = (100 * v.index / v.total) + '%';
       $('err2').textContent = '';
-      M = zeroM();
-      if (v.stage === 'test') renderQuestion(v); else renderTask(v);
+      if (keep === undefined || keep === null) M = zeroM();
+      if (v.stage === 'test') renderQuestion(v, keep); else renderTask(v, keep);
+      if (!sameStep) window.scrollTo(0, 0);
       show('step');
     } else if (v.stage === 'testDone') {
-      $('tScore').textContent = v.testResult.score + ' из ' + v.testResult.max;
-      $('tPen').textContent = '−' + v.testResult.penalties;
       show('testDone');
     } else if (v.stage === 'done') {
-      var t = v.testResult, w = v.wsResult;
-      $('resWho').textContent = v.surname + ' ' + v.name + ' · ' + v.cls;
-      $('resTotal').textContent = (t.score + w.score) + ' из ' + (t.max + w.max);
-      $('resTest').textContent = t.score + ' из ' + t.max;
-      $('resWs').textContent = w.score + ' из ' + w.max;
-      $('resPen').textContent = '−' + t.penalties + ' / −' + w.penalties;
-      $('qrPart').classList.add('hidden'); $('okPart').classList.add('hidden'); $('sentPart').classList.add('hidden');
-      if (v.qr && !v.qr.confirmed) { $('qrPart').classList.remove('hidden'); startQr(v.qr); }
-      else if (v.qr) $('okPart').classList.remove('hidden');
-      else $('sentPart').classList.remove('hidden');
+      $('resWho').textContent = $('resWho2').textContent = v.surname + ' ' + v.name + ' · ' + v.cls;
+      if (v.revealed && v.results) renderResults(v.results);
+      else {
+        $('waitPart').classList.remove('hidden'); $('resPart').classList.add('hidden');
+        drawQr(v.qr);
+        startPoll();
+      }
       show('result');
     }
   }
 
-  // --- меняющийся QR (ссылка на бота учителя) ---
-  var qrTimer = null, pollTimer = null;
-  function sha256hex(text) {
-    if (!(window.crypto && crypto.subtle)) return Promise.reject(new Error('no crypto'));
-    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)).then(function (buf) {
-      return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
-    });
-  }
-  function stopQr() { clearInterval(qrTimer); clearInterval(pollTimer); }
-  function startQr(q) {
-    stopQr();
-    var offset = q.serverNow - Date.now(), lastSlot = null;
-    var tick = function () {
-      var now = Date.now() + offset, slot = Math.floor(now / q.period);
-      $('qrBar').style.width = (100 - 100 * (now % q.period) / q.period) + '%';
-      if (slot === lastSlot) return;
-      lastSlot = slot;
-      sha256hex(q.seed + ':' + slot).then(function (h) {
-        if (slot !== lastSlot) return;
-        var url = q.base + slot.toString(36) + '_' + h.slice(0, 10);
-        window.__lastQrUrl = url;
-        drawQr(url);
-      }).catch(function () { $('qr').textContent = 'Этот браузер не может показать QR-код. Откройте ссылку в Chrome или Safari.'; });
-    };
-    tick(); qrTimer = setInterval(tick, 200);
+  function startPoll() {
+    stopPoll();
     pollTimer = setInterval(function () {
-      call('confirmed', { attempt: local.attempt }).then(function (yes) {
-        if (!yes) return;
-        stopQr(); $('qrPart').classList.add('hidden'); $('okPart').classList.remove('hidden');
-      }).catch(function () {});
-    }, 4000);
+      if (!local || busy) return;
+      call('resume', { attempt: local.attempt }).then(function (v) { if (v.revealed) render(v); }).catch(function () {});
+    }, 5000);
   }
+  function stopPoll() { clearInterval(pollTimer); pollTimer = null; }
+
   function drawQr(url) {
     var box = $('qr');
-    try {
-      var qr = qrcode(0, 'M'); qr.addData(url); qr.make();
-      box.innerHTML = qr.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
-    } catch (e) { box.textContent = 'QR-код не загрузился. Обновите страницу.'; }
+    try { var qr = qrcode(0, 'M'); qr.addData(url); qr.make(); box.innerHTML = qr.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); }
+    catch (e) { box.textContent = t('qrFail'); }
   }
 
-  function renderQuestion(v) {
-    current = '';
+  function renderResults(r) {
+    $('waitPart').classList.add('hidden'); $('resPart').classList.remove('hidden');
+    $('resTotal').textContent = r.total + t('of') + r.max;
+    $('resTest').textContent = r.test.score + t('of') + r.test.max;
+    $('resWs').textContent = r.ws.score + t('of') + r.ws.max;
+    $('resPen').textContent = '−' + r.test.pen + ' / −' + r.ws.pen;
+    var bt = $('rvTest'); bt.innerHTML = '';
+    r.testReview.forEach(function (x, i) {
+      var d = document.createElement('div'); d.className = 'rv';
+      var h = document.createElement('div');
+      var mk = document.createElement('span'); mk.className = x.ok ? 'ok' : 'no'; mk.textContent = (x.ok ? '✓ ' : '✗ ') + (i + 1) + '. ';
+      h.appendChild(mk); h.appendChild(document.createTextNode(x.q)); d.appendChild(h);
+      var a = document.createElement('div'); a.className = 'ans';
+      a.textContent = t('yourAns') + ': ' + (x.given || t('noAns')) + (x.ok ? '' : ' · ' + t('right') + ': ' + x.correct);
+      d.appendChild(a); bt.appendChild(d);
+    });
+    var bw = $('rvWs'); bw.innerHTML = '';
+    r.wsReview.forEach(function (x) {
+      var d = document.createElement('div'); d.className = 'rv';
+      var h = document.createElement('div');
+      var mk = document.createElement('span'); mk.className = x.pts >= x.max ? 'ok' : 'no'; mk.textContent = x.pts + '/' + x.max + ' ';
+      h.appendChild(mk); h.appendChild(document.createTextNode(x.title)); d.appendChild(h);
+      var lines = x.empty ? [t('empty')] : (x.wrong.length ? x.wrong.map(function (w) { return w.label + ': ' + w.given + ' · ' + t('right') + ': ' + w.want; }) : [t('allRight')]);
+      lines.forEach(function (s) { var a = document.createElement('div'); a.className = 'ans'; a.textContent = s; d.appendChild(a); });
+      bw.appendChild(d);
+    });
+  }
+
+  function renderQuestion(v, keep) {
+    current = keep !== undefined && keep !== null && typeof keep !== 'object' ? keep : null;
     var box = $('stepBox'); box.innerHTML = '';
     var card = document.createElement('div'); card.className = 'card';
-    card.innerHTML = '<div class="qn">Вопрос ' + (v.index + 1) + ' из ' + v.total + '<span class="pts">1 балл</span></div>';
+    card.innerHTML = '<div class="qn"></div>';
+    card.firstChild.textContent = t('q') + ' ' + (v.index + 1) + t('of') + v.total;
+    var p = document.createElement('span'); p.className = 'pts'; p.textContent = pts(1); card.firstChild.appendChild(p);
     var qt = document.createElement('div'); qt.className = 'qt'; qt.textContent = v.item.q; card.appendChild(qt);
     v.item.options.forEach(function (o) {
       var lab = document.createElement('label'); lab.className = 'opt';
       var r = document.createElement('input'); r.type = 'radio'; r.name = 'q';
+      if (current === o.id) { r.checked = true; lab.classList.add('sel'); }
       r.addEventListener('change', function () {
-        current = o;
+        current = o.id;
         card.querySelectorAll('.opt').forEach(function (el) { el.classList.remove('sel'); });
         lab.classList.add('sel');
       });
-      var span = document.createElement('span'); span.textContent = o;
+      var span = document.createElement('span'); span.textContent = o.t;
       lab.appendChild(r); lab.appendChild(span); card.appendChild(lab);
     });
     box.appendChild(card);
   }
 
-  function pointsWord(n) { return n === 1 ? 'балл' : (n < 5 ? 'балла' : 'баллов'); }
-  function renderTask(v) {
-    var t = v.item, fields = [];
-    t.rows.forEach(function (r) { r.fields.forEach(function () { fields.push(''); }); });
+  function renderTask(v, keep) {
+    var tk = v.item, fields = [];
+    tk.rows.forEach(function (r) { r.fields.forEach(function () { fields.push(''); }); });
+    if (Array.isArray(keep) && keep.length === fields.length) fields = keep.slice();
     current = fields;
     var k = 0, box = $('stepBox'); box.innerHTML = '';
     var card = document.createElement('div'); card.className = 'card';
     var h = document.createElement('div'); h.className = 'qn';
-    h.appendChild(document.createTextNode(t.title));
-    var p = document.createElement('span'); p.className = 'pts'; p.textContent = t.points + ' ' + pointsWord(t.points); h.appendChild(p);
+    h.appendChild(document.createTextNode(tk.title));
+    var p = document.createElement('span'); p.className = 'pts'; p.textContent = pts(tk.points); h.appendChild(p);
     card.appendChild(h);
-    var qt = document.createElement('div'); qt.className = 'qt'; qt.textContent = t.text; card.appendChild(qt);
+    var qt = document.createElement('div'); qt.className = 'qt'; qt.textContent = tk.text; card.appendChild(qt);
     function fieldEl(f, idx) {
       var el;
       if (f.kind === 'select') {
         el = document.createElement('select');
         var o0 = document.createElement('option'); o0.value = ''; o0.textContent = '—'; el.appendChild(o0);
-        f.options.forEach(function (o) { var op = document.createElement('option'); op.value = o; op.textContent = o; el.appendChild(op); });
+        f.options.forEach(function (o) { var op = document.createElement('option'); op.value = String(o.id); op.textContent = o.t; el.appendChild(op); });
       } else {
-        el = document.createElement('input'); el.type = 'text'; el.inputMode = 'decimal'; el.className = 'num'; el.placeholder = 'число';
+        el = document.createElement('input'); el.type = 'text'; el.inputMode = 'decimal'; el.className = 'num'; el.placeholder = t('number');
       }
+      el.value = fields[idx] || '';
+      el.classList.toggle('filled', !!fields[idx]);
       var upd = function () { fields[idx] = el.value.trim(); el.classList.toggle('filled', !!fields[idx]); };
       el.addEventListener('change', upd); el.addEventListener('input', upd);
       var wrap = document.createElement('span'); wrap.appendChild(el);
       if (f.unit) { var u = document.createElement('span'); u.className = 'unit'; u.textContent = ' ' + f.unit; wrap.appendChild(u); }
       return wrap;
     }
-    if (t.layout === 'table') {
+    if (tk.layout === 'table') {
       var tbl = document.createElement('table'); tbl.className = 't';
       var thr = document.createElement('tr');
-      t.columns.forEach(function (c) { var th = document.createElement('th'); th.textContent = c; thr.appendChild(th); });
+      tk.columns.forEach(function (c) { var th = document.createElement('th'); th.textContent = c; thr.appendChild(th); });
       tbl.appendChild(thr);
-      t.rows.forEach(function (r) {
+      tk.rows.forEach(function (r) {
         var tr = document.createElement('tr');
         var td0 = document.createElement('td'); td0.textContent = r.label; tr.appendChild(td0);
         r.fields.forEach(function (f) { var td = document.createElement('td'); td.appendChild(fieldEl(f, k++)); tr.appendChild(td); });
@@ -360,7 +460,7 @@
       });
       card.appendChild(tbl);
     } else {
-      t.rows.forEach(function (r) {
+      tk.rows.forEach(function (r) {
         var row = document.createElement('div'); row.className = 'lrow';
         var l = document.createElement('div'); l.className = 'lbl'; l.textContent = r.label; row.appendChild(l);
         r.fields.forEach(function (f) { row.appendChild(fieldEl(f, k++)); });
@@ -372,71 +472,70 @@
 
   $('btnStart').addEventListener('click', function () {
     var s = $('surname').value.trim(), n = $('name').value.trim();
-    if (!s || !n) { $('err1').textContent = 'Введите фамилию и имя.'; return; }
-    $('err1').textContent = ''; $('btnStart').disabled = true; $('btnStart').textContent = 'Загрузка…';
+    if (!s || !n) { $('err1').textContent = t('needNames'); return; }
+    $('err1').textContent = ''; $('btnStart').disabled = true; $('btnStart').textContent = t('loading');
     call('start', { code: CODE, surname: s, name: n, env: env() }).then(function (v) {
       local = { attempt: v.attempt, testPen: 0, wsPen: 0 }; save(); render(v);
     }).catch(function (e) { $('err1').textContent = msg(e); })
-      .then(function () { $('btnStart').disabled = false; $('btnStart').textContent = 'Начать'; });
+      .then(function () { $('btnStart').disabled = false; $('btnStart').textContent = t('start'); });
   });
 
   $('btnAnswer').addEventListener('click', function () {
     if (busy || !inWork()) return;
-    var empty = view.stage === 'test' ? !current : current.every(function (x) { return !x; });
-    var partial = view.stage === 'ws' && !empty && current.some(function (x) { return !x; });
+    var isT = view.stage === 'test';
+    var empty = isT ? current === null : current.every(function (x) { return !x; });
+    var partial = !isT && !empty && current.some(function (x) { return !x; });
     var last = view.index + 1 >= view.total;
-    var text = empty ? 'Вы ничего не ответили. ' : (partial ? 'Заполнены не все поля, пустые не засчитываются. ' : '');
-    text += 'Вернуться к этому ' + (view.stage === 'test' ? 'вопросу' : 'заданию') + ' будет нельзя.';
-    var title = last ? (view.stage === 'test' ? 'Отправить тест?' : 'Отправить рабочий лист?')
-                     : (view.stage === 'test' ? 'Перейти к следующему вопросу?' : 'Перейти к следующему заданию?');
-    ask(title, text, last ? 'Да, отправить' : 'Да, дальше').then(function (yes) {
+    var text = (empty ? t('emptyAns') : (partial ? t('partial') : '')) + (isT ? t('noBackQ') : t('noBackT'));
+    var title = last ? (isT ? t('sendTest') : t('sendWs')) : (isT ? t('nextQ') : t('nextT'));
+    ask(title, text, last ? t('yesSend') : t('yesNext')).then(function (yes) {
       if (!yes) return;
-      busy = true; $('btnAnswer').disabled = true; $('btnAnswer').textContent = 'Отправка…';
+      busy = true; $('btnAnswer').disabled = true; $('btnAnswer').textContent = t('sending');
       call('answer', { attempt: local.attempt, step: view.index, value: current, penalties: local[penKey()], m: M, env: env() })
         .then(function (v) { busy = false; render(v); })
-        .catch(function (e) { busy = false; $('err2').textContent = 'Не удалось отправить: ' + msg(e) + ' Проверьте интернет и нажмите ещё раз.'; })
-        .then(function () { $('btnAnswer').disabled = false; $('btnAnswer').textContent = 'Ответить'; });
+        .catch(function (e) { busy = false; $('err2').textContent = t('sendFail', { e: msg(e) }); })
+        .then(function () { $('btnAnswer').disabled = false; $('btnAnswer').textContent = t('answer'); });
     });
   });
 
   $('btnToWs').addEventListener('click', function () {
     $('btnToWs').disabled = true;
-    call('openWorksheet', { attempt: local.attempt }).then(render)
+    call('openWorksheet', { attempt: local.attempt }).then(function (v) { render(v); })
       .catch(function (e) { $('err3').textContent = msg(e); })
       .then(function () { $('btnToWs').disabled = false; });
   });
 
   $('btnNew').addEventListener('click', function () {
-    var q = view && view.qr && !$('qrPart').classList.contains('hidden');
-    ask('Начать новую работу?', q ? 'QR-код этой работы исчезнет. Учитель уже отсканировал его?' : 'Экран с результатом закроется.',
-      'Да, новая работа').then(function (yes) {
+    var waiting = !$('waitPart').classList.contains('hidden');
+    ask(t('newAsk'), waiting ? t('newWait') : t('newDone'), t('yesNew')).then(function (yes) {
       if (!yes) return;
-      stopQr(); clearSaved(); local = null; view = null;
+      stopPoll(); clearSaved(); local = null; view = null; current = null;
       $('surname').value = ''; $('name').value = '';
-      show('start');
+      show('start'); window.scrollTo(0, 0);
     });
   });
   $('btnRestart').addEventListener('click', function () { location.reload(); });
 
   // --- запуск ---
-  if (!CODE) { fatal('В ссылке нет кода работы. Попросите у учителя ссылку целиком.'); return; }
+  if (!lang) lang = 'kk';
+  applyStatic();
+  if (!CODE) { fatal(t('noCode')); return; }
   call('getInfo', { code: CODE }).then(function (i) {
-    $('sTitle').textContent = i.title;
-    var pw = function (n) { var m = n % 10, h = n % 100; return n + (m === 1 && h !== 11 ? ' балл' : (m >= 2 && m <= 4 && (h < 12 || h > 14) ? ' балла' : ' баллов')); };
-    $('sSub').textContent = i.cls + ' · Часть 1 — тест «' + i.testTitle + '» (' + pw(i.testMax) + '). Часть 2 — рабочий лист «' + i.wsTitle + '» (' + pw(i.wsMax) + ').';
-    $('wsInfo').textContent = i.wsCount + ' заданий от простого к сложному, всего ' + pw(i.wsMax);
-    $('qrRule').classList.toggle('hidden', !i.qr);
+    info = i;
+    try { if (!localStorage.getItem(LANG_KEY) && (i.lang === 'ru' || i.lang === 'kk')) lang = i.lang; } catch (e) {}
+    applyStatic();
     local = load();
     var fresh = function () {
-      if (!i.open) { fatal('Учитель закрыл приём работ по этой ссылке.'); return; }
+      if (!i.open) { fatal(t('closed')); return; }
       show('start');
     };
     if (local && local.attempt) {
       return call('resume', { attempt: local.attempt }).then(function (v) {
+        if (v.lang && v.lang !== lang) { lang = v.lang; applyStatic(); }
         render(v);
         if ((v.stage === 'test' || v.stage === 'ws') && local[penKey()] > (v.stage === 'test' ? v.testPen : v.wsPen)) {
           call('penalty', { attempt: local.attempt, penalties: local[penKey()] }).catch(function () {});
-          showWarn('Вы закрывали страницу. Снято в этой части: ' + local[penKey()]);
+          showWarn(t('penBack', { n: local[penKey()] }));
         }
       }).catch(function () { clearSaved(); local = null; fresh(); });
     }
