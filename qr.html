@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>QR-код для класса</title>
+<style>
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background:#fff; color:#1d2433;
+         display:flex; min-height:100vh; align-items:center; justify-content:center; text-align:center; }
+  .box { padding:24px; }
+  h1 { font-size:clamp(28px, 5vw, 56px); margin:0 0 6px; }
+  p { font-size:clamp(16px, 2.4vw, 26px); color:#5b6478; margin:0 0 18px; }
+  #qr svg { width:min(70vh, 86vw); height:min(70vh, 86vw); }
+  .url { font-size:14px; color:#8a93a6; word-break:break-all; margin-top:10px; }
+</style>
+</head>
+<body>
+<div class="box">
+  <h1 id="cls">Загрузка…</h1>
+  <p id="title"></p>
+  <div id="qr"></div>
+  <div class="url" id="url"></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+  var API = 'https://script.google.com/macros/s/AKfycbwvfYGdho_symEU3ZHTcn4_jdaQcrXRBXKD7i1FQpIi0U7YcD9q6U8N4Ee4HabYOf92/exec';
+  var code = (new URLSearchParams(location.search).get('t') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  var url = location.origin + location.pathname.replace(/qr\.html$/, '') + '?t=' + code;
+  var $ = function (id) { return document.getElementById(id); };
+  fetch(API, { method: 'POST', body: JSON.stringify({ fn: 'getInfo', arg: { code: code } }) })
+    .then(function (r) { return r.json(); })
+    .then(function (j) {
+      if (!j.ok) throw new Error(j.error);
+      $('cls').textContent = j.result.cls;
+      $('title').textContent = j.result.title + ' — наведите камеру телефона';
+      $('url').textContent = url;
+      var q = qrcode(0, 'M'); q.addData(url); q.make();
+      $('qr').innerHTML = q.createSvgTag({ cellSize: 8, margin: 2, scalable: true });
+    })
+    .catch(function (e) { $('cls').textContent = 'Ссылка не найдена'; $('title').textContent = e.message; });
+</script>
+</body>
+</html>

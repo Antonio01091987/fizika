@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<title>Физика — работа</title>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --c:#2f5bd3; --bg:#f4f6fb; --ok:#1f9d55; --bad:#d64545; --line:#dde2ec; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+         background:var(--bg); color:#1d2433; font-size:17px; line-height:1.45; }
+  .wrap { max-width:760px; margin:0 auto; padding:20px 16px 60px; }
+  .card { background:#fff; border-radius:14px; padding:22px; box-shadow:0 2px 10px rgba(0,0,0,.06); margin-bottom:16px; }
+  h1 { font-size:24px; margin:0 0 4px; }
+  h2 { font-size:20px; margin:0 0 6px; }
+  .sub { color:#5b6478; margin:0 0 16px; }
+  label.f { display:block; font-weight:600; margin:12px 0 6px; }
+  input[type=text] { width:100%; padding:12px; font-size:17px; border:1px solid #cdd3e0; border-radius:10px; }
+  input:focus, select:focus { outline:2px solid var(--c); border-color:transparent; }
+  button { background:var(--c); color:#fff; border:0; border-radius:10px; padding:13px 22px; font-size:17px;
+           font-weight:600; cursor:pointer; width:100%; margin-top:18px; }
+  button.ghost { background:#e6e9f2; color:#1d2433; }
+  button:disabled { opacity:.55; cursor:default; }
+  .rules { background:#fff7e6; border:1px solid #f3d595; border-radius:10px; padding:12px 14px; font-size:15px; margin-top:14px; }
+  .steps { display:flex; gap:8px; margin:0 0 4px; font-size:14px; }
+  .steps span { flex:1; text-align:center; padding:6px 4px; border-radius:8px; background:#e6e9f2; color:#5b6478; font-weight:600; }
+  .steps span.on { background:var(--c); color:#fff; }
+  .steps span.done { background:#d7f0e2; color:var(--ok); }
+  .qn { color:var(--c); font-weight:700; font-size:14px; text-transform:uppercase; letter-spacing:.04em; }
+  .pts { float:right; color:#5b6478; font-weight:600; font-size:14px; text-transform:none; letter-spacing:0; }
+  .qt { font-weight:600; margin:6px 0 12px; }
+  .opt { display:flex; gap:10px; align-items:flex-start; padding:11px 12px; border:1px solid var(--line);
+         border-radius:10px; margin:8px 0; cursor:pointer; }
+  .opt:hover { border-color:var(--c); }
+  .opt input { margin-top:4px; transform:scale(1.2); }
+  .opt.sel { border-color:var(--c); background:#eef3ff; }
+  select, input.num { font-size:16px; padding:9px 10px; border:1px solid #cdd3e0; border-radius:9px; background:#fff; max-width:100%; }
+  select { min-width:150px; }
+  input.num { width:130px; }
+  select.filled, input.num.filled { border-color:var(--c); background:#eef3ff; }
+  table.t { width:100%; border-collapse:collapse; }
+  table.t th { text-align:left; font-size:14px; color:#5b6478; font-weight:600; padding:6px 8px; border-bottom:1px solid var(--line); }
+  table.t td { padding:8px; border-bottom:1px solid #eef0f5; vertical-align:middle; }
+  table.t td:first-child { width:52%; }
+  .lrow { display:flex; flex-wrap:wrap; align-items:center; gap:10px; padding:9px 0; border-bottom:1px solid #eef0f5; }
+  .lrow .lbl { flex:1 1 220px; font-weight:500; }
+  .unit { color:#5b6478; font-weight:600; }
+  .bar { position:sticky; top:0; z-index:5; background:var(--bg); padding:8px 0 10px; }
+  .progress { height:8px; background:var(--line); border-radius:6px; overflow:hidden; }
+  .progress div { height:100%; background:var(--c); width:0; transition:width .2s; }
+  .meta { display:flex; justify-content:space-between; font-size:14px; color:#5b6478; margin-top:6px; gap:10px; }
+  .pen { color:var(--bad); font-weight:700; }
+  .warn { position:fixed; left:50%; top:16px; transform:translateX(-50%); background:var(--bad); color:#fff;
+          padding:12px 18px; border-radius:10px; font-weight:600; box-shadow:0 4px 16px rgba(0,0,0,.2);
+          z-index:30; max-width:92%; text-align:center; display:none; }
+  .err { color:var(--bad); font-size:15px; margin-top:10px; min-height:1em; }
+  .big { font-size:42px; font-weight:800; color:var(--c); margin:6px 0; }
+  .row { display:flex; justify-content:space-between; border-bottom:1px solid #eef0f5; padding:8px 0; gap:12px; }
+  .hidden { display:none !important; }
+  .modal { position:fixed; inset:0; background:rgba(20,24,40,.45); display:flex; align-items:center; justify-content:center; z-index:20; padding:16px; }
+  .modal .box { background:#fff; border-radius:14px; padding:22px; max-width:420px; width:100%; box-shadow:0 8px 30px rgba(0,0,0,.25); }
+  .modal .btns { display:flex; gap:10px; }
+  .modal .btns button { margin-top:16px; }
+  .qr { display:flex; justify-content:center; margin:14px 0 6px; }
+  .qr svg { width:240px; height:240px; }
+  .qrbar { width:240px; height:6px; background:var(--line); border-radius:4px; margin:0 auto 8px; overflow:hidden; }
+  .qrbar div { height:100%; background:var(--c); width:100%; }
+  .okbox { background:#d7f0e2; border-radius:10px; padding:12px 14px; font-weight:600; color:#14532d; margin-top:16px; text-align:center; }
+  @media (max-width:560px) {
+    .card { padding:16px; }
+    table.t td, table.t th { padding:6px 3px; }
+    table.t td:first-child { width:auto; font-size:15px; }
+    table.t select { min-width:0; width:100%; font-size:15px; padding:8px 4px; }
+  }
+</style>
+</head>
+<body>
+<div id="warn" class="warn"></div>
+
+<div id="modal" class="modal hidden">
+  <div class="box">
+    <h2 id="mTitle">Перейти дальше?</h2>
+    <p id="mText" class="sub" style="margin:6px 0 0"></p>
+    <div class="btns"><button id="mNo" class="ghost">Нет</button><button id="mYes">Да, дальше</button></div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <div id="loading" class="card"><p class="sub" style="margin:0">Загрузка…</p></div>
+
+  <!-- Вход -->
+  <div id="start" class="card hidden">
+    <h1 id="sTitle"></h1>
+    <p class="sub" id="sSub"></p>
+    <label class="f" for="surname">Фамилия</label>
+    <input type="text" id="surname" autocomplete="family-name">
+    <label class="f" for="name">Имя</label>
+    <input type="text" id="name" autocomplete="given-name">
+    <div class="rules">
+      ⚠️ <b>Правила:</b> вопросы идут по одному, вернуться к предыдущему нельзя. За каждое сворачивание браузера,
+      переход на другую вкладку или в другое приложение снимается <b>1 балл</b>.<span id="qrRule"> В конце покажите учителю QR-код со своего экрана — без него работа не засчитывается.</span>
+    </div>
+    <div class="err" id="err1"></div>
+    <button id="btnStart">Начать</button>
+  </div>
+
+  <!-- Прогресс -->
+  <div id="bar" class="bar hidden">
+    <div class="steps"><span id="st1">1. Тест</span><span id="st2">2. Рабочий лист</span></div>
+    <div class="progress"><div id="prog"></div></div>
+    <div class="meta"><span id="who"></span><span><span id="pos"></span> · Штраф: <span class="pen" id="penCount">0</span></span></div>
+  </div>
+
+  <!-- Вопрос / задание -->
+  <div id="step" class="hidden">
+    <div id="stepBox"></div>
+    <div class="err" id="err2"></div>
+    <button id="btnAnswer">Ответить</button>
+  </div>
+
+  <!-- Тест сдан -->
+  <div id="testDone" class="card hidden">
+    <h2>Тест сдан ✅</h2>
+    <div class="row"><span>Балл за тест</span><b id="tScore"></b></div>
+    <div class="row"><span>Снято за уходы со страницы</span><b id="tPen"></b></div>
+    <p style="margin-top:16px">Теперь — <b>рабочий лист</b>: <span id="wsInfo">задания от простого к сложному</span>.
+      Задания тоже идут по одному, штраф за уход со страницы действует и здесь.</p>
+    <div class="err" id="err3"></div>
+    <button id="btnToWs">Перейти к рабочему листу</button>
+  </div>
+
+  <!-- Итог -->
+  <div id="result" class="card hidden">
+    <h1>Работа завершена</h1>
+    <p class="sub" id="resWho"></p>
+    <div class="big" id="resTotal"></div>
+    <div class="row"><span>Тест</span><b id="resTest"></b></div>
+    <div class="row"><span>Рабочий лист</span><b id="resWs"></b></div>
+    <div class="row"><span>Снято за уходы со страницы (тест / рабочий лист)</span><b id="resPen"></b></div>
+    <div id="qrPart" class="hidden">
+      <p style="margin:16px 0 0"><b>Покажите этот QR-код учителю.</b></p>
+      <div class="qr" id="qr"></div>
+      <div class="qrbar"><div id="qrBar"></div></div>
+      <p class="sub" style="text-align:center;margin:0 0 6px;font-size:14px">QR меняется каждые 5 секунд — фото или скриншот не подойдут.</p>
+    </div>
+    <div id="okPart" class="okbox hidden">✅ Учитель подтвердил работу</div>
+    <p id="sentPart" class="okbox hidden">Результат отправлен учителю.</p>
+    <button id="btnNew" class="ghost">Новая работа (для следующего ученика)</button>
+  </div>
+
+  <div id="fatal" class="card hidden"><h2>Не удалось открыть</h2><p class="sub" id="fatalText"></p>
+    <button id="btnRestart">Попробовать снова</button></div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var API = 'https://script.google.com/macros/s/AKfycbwvfYGdho_symEU3ZHTcn4_jdaQcrXRBXKD7i1FQpIi0U7YcD9q6U8N4Ee4HabYOf92/exec';
+  var CODE = (new URLSearchParams(location.search).get('t') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  var STORE_KEY = 'fizbot_' + CODE;
+  var view = null, local = null, busy = false, lastPenaltyAt = 0, current = null, M = zeroM();
+
+  function zeroM() { return { moves: 0, downs: 0, keys: 0, untrusted: 0, copies: 0, pastes: 0 }; }
+  function env() { return { webdriver: !!navigator.webdriver, ua: navigator.userAgent }; }
+  function call(fn, arg) {
+    return fetch(API, { method: 'POST', body: JSON.stringify({ fn: fn, arg: arg }) })
+      .catch(function () { throw new Error('Нет связи с сервером. Проверьте интернет.'); })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { if (!j.ok) throw new Error(j.error); return j.result; });
+  }
+  function msg(e) { return e && e.message ? e.message : String(e); }
+  function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(local)); } catch (e) {} }
+  function load() { try { return JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); } catch (e) { return null; } }
+  function clearSaved() { try { localStorage.removeItem(STORE_KEY); } catch (e) {} }
+
+  document.addEventListener('pointermove', function () { M.moves++; }, true);
+  document.addEventListener('touchmove', function () { M.moves++; }, true);
+  document.addEventListener('pointerdown', function () { M.downs++; }, true);
+  document.addEventListener('touchstart', function () { M.downs++; }, true);
+  document.addEventListener('keydown', function () { M.keys++; }, true);
+  document.addEventListener('copy', function () { M.copies++; }, true);
+  document.addEventListener('paste', function () { M.pastes++; }, true);
+  document.addEventListener('click', function (e) { if (!e.isTrusted) M.untrusted++; }, true);
+
+  function inWork() { return view && (view.stage === 'test' || view.stage === 'ws') && local; }
+  function penKey() { return view.stage === 'test' ? 'testPen' : 'wsPen'; }
+  function penalize(reason) {
+    if (!inWork() || busy) return;
+    var now = Date.now();
+    if (now - lastPenaltyAt < 1500) return;
+    lastPenaltyAt = now;
+    local[penKey()]++; save();
+    $('penCount').textContent = local[penKey()];
+    showWarn(reason + ': −1 балл. Снято в этой части: ' + local[penKey()]);
+    call('penalty', { attempt: local.attempt, penalties: local[penKey()] }).catch(function () {});
+  }
+  function showWarn(text) {
+    var w = $('warn'); w.textContent = text; w.style.display = 'block';
+    clearTimeout(showWarn.t); showWarn.t = setTimeout(function () { w.style.display = 'none'; }, 5000);
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'hidden') penalize('Вы свернули браузер или открыли другую вкладку');
+  });
+  window.addEventListener('blur', function () { penalize('Вы переключились на другое окно'); });
+
+  function ask(title, text, yesText) {
+    return new Promise(function (resolve) {
+      $('mTitle').textContent = title; $('mText').textContent = text; $('mYes').textContent = yesText || 'Да';
+      $('modal').classList.remove('hidden');
+      var done = function (v) { $('modal').classList.add('hidden'); $('mYes').onclick = $('mNo').onclick = null; resolve(v); };
+      $('mYes').onclick = function () { done(true); };
+      $('mNo').onclick = function () { done(false); };
+    });
+  }
+
+  function show(id) {
+    ['loading', 'start', 'step', 'testDone', 'result', 'fatal'].forEach(function (s) { $(s).classList.toggle('hidden', s !== id); });
+    $('bar').classList.toggle('hidden', id !== 'step');
+    window.scrollTo(0, 0);
+  }
+  function fatal(text) { $('fatalText').textContent = text; show('fatal'); }
+
+  function render(v) {
+    view = v;
+    if (!local || local.attempt !== v.attempt) local = { attempt: v.attempt, testPen: 0, wsPen: 0 };
+    local.testPen = Math.max(local.testPen, v.testPen || 0);
+    local.wsPen = Math.max(local.wsPen, v.wsPen || 0);
+    save();
+    $('who').textContent = v.surname + ' ' + v.name;
+    $('st1').className = v.stage === 'test' ? 'on' : 'done';
+    $('st2').className = v.stage === 'ws' ? 'on' : (v.stage === 'done' ? 'done' : '');
+    if (v.stage === 'test' || v.stage === 'ws') {
+      $('penCount').textContent = local[penKey()];
+      $('pos').textContent = (v.stage === 'test' ? 'Вопрос ' : 'Задание ') + (v.index + 1) + ' из ' + v.total;
+      $('prog').style.width = (100 * v.index / v.total) + '%';
+      $('err2').textContent = '';
+      M = zeroM();
+      if (v.stage === 'test') renderQuestion(v); else renderTask(v);
+      show('step');
+    } else if (v.stage === 'testDone') {
+      $('tScore').textContent = v.testResult.score + ' из ' + v.testResult.max;
+      $('tPen').textContent = '−' + v.testResult.penalties;
+      show('testDone');
+    } else if (v.stage === 'done') {
+      var t = v.testResult, w = v.wsResult;
+      $('resWho').textContent = v.surname + ' ' + v.name + ' · ' + v.cls;
+      $('resTotal').textContent = (t.score + w.score) + ' из ' + (t.max + w.max);
+      $('resTest').textContent = t.score + ' из ' + t.max;
+      $('resWs').textContent = w.score + ' из ' + w.max;
+      $('resPen').textContent = '−' + t.penalties + ' / −' + w.penalties;
+      $('qrPart').classList.add('hidden'); $('okPart').classList.add('hidden'); $('sentPart').classList.add('hidden');
+      if (v.qr && !v.qr.confirmed) { $('qrPart').classList.remove('hidden'); startQr(v.qr); }
+      else if (v.qr) $('okPart').classList.remove('hidden');
+      else $('sentPart').classList.remove('hidden');
+      show('result');
+    }
+  }
+
+  // --- меняющийся QR (ссылка на бота учителя) ---
+  var qrTimer = null, pollTimer = null;
+  function sha256hex(text) {
+    if (!(window.crypto && crypto.subtle)) return Promise.reject(new Error('no crypto'));
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)).then(function (buf) {
+      return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+    });
+  }
+  function stopQr() { clearInterval(qrTimer); clearInterval(pollTimer); }
+  function startQr(q) {
+    stopQr();
+    var offset = q.serverNow - Date.now(), lastSlot = null;
+    var tick = function () {
+      var now = Date.now() + offset, slot = Math.floor(now / q.period);
+      $('qrBar').style.width = (100 - 100 * (now % q.period) / q.period) + '%';
+      if (slot === lastSlot) return;
+      lastSlot = slot;
+      sha256hex(q.seed + ':' + slot).then(function (h) {
+        if (slot !== lastSlot) return;
+        var url = q.base + slot.toString(36) + '_' + h.slice(0, 10);
+        window.__lastQrUrl = url;
+        drawQr(url);
+      }).catch(function () { $('qr').textContent = 'Этот браузер не может показать QR-код. Откройте ссылку в Chrome или Safari.'; });
+    };
+    tick(); qrTimer = setInterval(tick, 200);
+    pollTimer = setInterval(function () {
+      call('confirmed', { attempt: local.attempt }).then(function (yes) {
+        if (!yes) return;
+        stopQr(); $('qrPart').classList.add('hidden'); $('okPart').classList.remove('hidden');
+      }).catch(function () {});
+    }, 4000);
+  }
+  function drawQr(url) {
+    var box = $('qr');
+    try {
+      var qr = qrcode(0, 'M'); qr.addData(url); qr.make();
+      box.innerHTML = qr.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
+    } catch (e) { box.textContent = 'QR-код не загрузился. Обновите страницу.'; }
+  }
+
+  function renderQuestion(v) {
+    current = '';
+    var box = $('stepBox'); box.innerHTML = '';
+    var card = document.createElement('div'); card.className = 'card';
+    card.innerHTML = '<div class="qn">Вопрос ' + (v.index + 1) + ' из ' + v.total + '<span class="pts">1 балл</span></div>';
+    var qt = document.createElement('div'); qt.className = 'qt'; qt.textContent = v.item.q; card.appendChild(qt);
+    v.item.options.forEach(function (o) {
+      var lab = document.createElement('label'); lab.className = 'opt';
+      var r = document.createElement('input'); r.type = 'radio'; r.name = 'q';
+      r.addEventListener('change', function () {
+        current = o;
+        card.querySelectorAll('.opt').forEach(function (el) { el.classList.remove('sel'); });
+        lab.classList.add('sel');
+      });
+      var span = document.createElement('span'); span.textContent = o;
+      lab.appendChild(r); lab.appendChild(span); card.appendChild(lab);
+    });
+    box.appendChild(card);
+  }
+
+  function pointsWord(n) { return n === 1 ? 'балл' : (n < 5 ? 'балла' : 'баллов'); }
+  function renderTask(v) {
+    var t = v.item, fields = [];
+    t.rows.forEach(function (r) { r.fields.forEach(function () { fields.push(''); }); });
+    current = fields;
+    var k = 0, box = $('stepBox'); box.innerHTML = '';
+    var card = document.createElement('div'); card.className = 'card';
+    var h = document.createElement('div'); h.className = 'qn';
+    h.appendChild(document.createTextNode(t.title));
+    var p = document.createElement('span'); p.className = 'pts'; p.textContent = t.points + ' ' + pointsWord(t.points); h.appendChild(p);
+    card.appendChild(h);
+    var qt = document.createElement('div'); qt.className = 'qt'; qt.textContent = t.text; card.appendChild(qt);
+    function fieldEl(f, idx) {
+      var el;
+      if (f.kind === 'select') {
+        el = document.createElement('select');
+        var o0 = document.createElement('option'); o0.value = ''; o0.textContent = '—'; el.appendChild(o0);
+        f.options.forEach(function (o) { var op = document.createElement('option'); op.value = o; op.textContent = o; el.appendChild(op); });
+      } else {
+        el = document.createElement('input'); el.type = 'text'; el.inputMode = 'decimal'; el.className = 'num'; el.placeholder = 'число';
+      }
+      var upd = function () { fields[idx] = el.value.trim(); el.classList.toggle('filled', !!fields[idx]); };
+      el.addEventListener('change', upd); el.addEventListener('input', upd);
+      var wrap = document.createElement('span'); wrap.appendChild(el);
+      if (f.unit) { var u = document.createElement('span'); u.className = 'unit'; u.textContent = ' ' + f.unit; wrap.appendChild(u); }
+      return wrap;
+    }
+    if (t.layout === 'table') {
+      var tbl = document.createElement('table'); tbl.className = 't';
+      var thr = document.createElement('tr');
+      t.columns.forEach(function (c) { var th = document.createElement('th'); th.textContent = c; thr.appendChild(th); });
+      tbl.appendChild(thr);
+      t.rows.forEach(function (r) {
+        var tr = document.createElement('tr');
+        var td0 = document.createElement('td'); td0.textContent = r.label; tr.appendChild(td0);
+        r.fields.forEach(function (f) { var td = document.createElement('td'); td.appendChild(fieldEl(f, k++)); tr.appendChild(td); });
+        tbl.appendChild(tr);
+      });
+      card.appendChild(tbl);
+    } else {
+      t.rows.forEach(function (r) {
+        var row = document.createElement('div'); row.className = 'lrow';
+        var l = document.createElement('div'); l.className = 'lbl'; l.textContent = r.label; row.appendChild(l);
+        r.fields.forEach(function (f) { row.appendChild(fieldEl(f, k++)); });
+        card.appendChild(row);
+      });
+    }
+    box.appendChild(card);
+  }
+
+  $('btnStart').addEventListener('click', function () {
+    var s = $('surname').value.trim(), n = $('name').value.trim();
+    if (!s || !n) { $('err1').textContent = 'Введите фамилию и имя.'; return; }
+    $('err1').textContent = ''; $('btnStart').disabled = true; $('btnStart').textContent = 'Загрузка…';
+    call('start', { code: CODE, surname: s, name: n, env: env() }).then(function (v) {
+      local = { attempt: v.attempt, testPen: 0, wsPen: 0 }; save(); render(v);
+    }).catch(function (e) { $('err1').textContent = msg(e); })
+      .then(function () { $('btnStart').disabled = false; $('btnStart').textContent = 'Начать'; });
+  });
+
+  $('btnAnswer').addEventListener('click', function () {
+    if (busy || !inWork()) return;
+    var empty = view.stage === 'test' ? !current : current.every(function (x) { return !x; });
+    var partial = view.stage === 'ws' && !empty && current.some(function (x) { return !x; });
+    var last = view.index + 1 >= view.total;
+    var text = empty ? 'Вы ничего не ответили. ' : (partial ? 'Заполнены не все поля, пустые не засчитываются. ' : '');
+    text += 'Вернуться к этому ' + (view.stage === 'test' ? 'вопросу' : 'заданию') + ' будет нельзя.';
+    var title = last ? (view.stage === 'test' ? 'Отправить тест?' : 'Отправить рабочий лист?')
+                     : (view.stage === 'test' ? 'Перейти к следующему вопросу?' : 'Перейти к следующему заданию?');
+    ask(title, text, last ? 'Да, отправить' : 'Да, дальше').then(function (yes) {
+      if (!yes) return;
+      busy = true; $('btnAnswer').disabled = true; $('btnAnswer').textContent = 'Отправка…';
+      call('answer', { attempt: local.attempt, step: view.index, value: current, penalties: local[penKey()], m: M, env: env() })
+        .then(function (v) { busy = false; render(v); })
+        .catch(function (e) { busy = false; $('err2').textContent = 'Не удалось отправить: ' + msg(e) + ' Проверьте интернет и нажмите ещё раз.'; })
+        .then(function () { $('btnAnswer').disabled = false; $('btnAnswer').textContent = 'Ответить'; });
+    });
+  });
+
+  $('btnToWs').addEventListener('click', function () {
+    $('btnToWs').disabled = true;
+    call('openWorksheet', { attempt: local.attempt }).then(render)
+      .catch(function (e) { $('err3').textContent = msg(e); })
+      .then(function () { $('btnToWs').disabled = false; });
+  });
+
+  $('btnNew').addEventListener('click', function () {
+    var q = view && view.qr && !$('qrPart').classList.contains('hidden');
+    ask('Начать новую работу?', q ? 'QR-код этой работы исчезнет. Учитель уже отсканировал его?' : 'Экран с результатом закроется.',
+      'Да, новая работа').then(function (yes) {
+      if (!yes) return;
+      stopQr(); clearSaved(); local = null; view = null;
+      $('surname').value = ''; $('name').value = '';
+      show('start');
+    });
+  });
+  $('btnRestart').addEventListener('click', function () { location.reload(); });
+
+  // --- запуск ---
+  if (!CODE) { fatal('В ссылке нет кода работы. Попросите у учителя ссылку целиком.'); return; }
+  call('getInfo', { code: CODE }).then(function (i) {
+    $('sTitle').textContent = i.title;
+    var pw = function (n) { var m = n % 10, h = n % 100; return n + (m === 1 && h !== 11 ? ' балл' : (m >= 2 && m <= 4 && (h < 12 || h > 14) ? ' балла' : ' баллов')); };
+    $('sSub').textContent = i.cls + ' · Часть 1 — тест «' + i.testTitle + '» (' + pw(i.testMax) + '). Часть 2 — рабочий лист «' + i.wsTitle + '» (' + pw(i.wsMax) + ').';
+    $('wsInfo').textContent = i.wsCount + ' заданий от простого к сложному, всего ' + pw(i.wsMax);
+    $('qrRule').classList.toggle('hidden', !i.qr);
+    local = load();
+    var fresh = function () {
+      if (!i.open) { fatal('Учитель закрыл приём работ по этой ссылке.'); return; }
+      show('start');
+    };
+    if (local && local.attempt) {
+      return call('resume', { attempt: local.attempt }).then(function (v) {
+        render(v);
+        if ((v.stage === 'test' || v.stage === 'ws') && local[penKey()] > (v.stage === 'test' ? v.testPen : v.wsPen)) {
+          call('penalty', { attempt: local.attempt, penalties: local[penKey()] }).catch(function () {});
+          showWarn('Вы закрывали страницу. Снято в этой части: ' + local[penKey()]);
+        }
+      }).catch(function () { clearSaved(); local = null; fresh(); });
+    }
+    fresh();
+  }).catch(function (e) { fatal(msg(e)); });
+})();
+</script>
+</body>
+</html>
