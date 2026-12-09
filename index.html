@@ -70,6 +70,10 @@
   .fscover { position:fixed; inset:0; z-index:50; background:#f4f6fb; display:flex; align-items:center; justify-content:center; padding:24px; }
   .fscover .box { background:#fff; border-radius:14px; padding:22px; max-width:420px; width:100%; box-shadow:0 6px 24px rgba(0,0,0,.12); text-align:center; }
   .fscover h2 { margin:0 0 8px; }
+  .ctxt { white-space:pre-line; }
+  .qq { border-top:1px solid #eef0f5; padding:12px 0 4px; }
+  .qq .qh { font-weight:600; margin-bottom:8px; }
+  table.data { margin:10px 0 6px; }
   .ai-note { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); clip-path:inset(50%); white-space:nowrap; }
   .langs { display:flex; gap:8px; margin:0 0 14px; }
   .langs button { margin:0; padding:9px 10px; font-size:15px; background:#e6e9f2; color:#1d2433; }
@@ -210,6 +214,8 @@
       fsText: 'Работа выполняется на весь экран. Выход из него (другое окно, разделённый экран, кнопка «Назад») считается уходом со страницы.',
       fsBtn: 'Вернуться к работе',
       penSplit: 'Экран разделён или открыто плавающее окно',
+      subModo: '{cls} · {n} контекста по 4 вопроса, у каждого вопроса 5 вариантов ответа. Всего {wm}.',
+      ctx: 'Контекст', modo: 'МОДО', qShort: 'Вопрос', penOne: 'Снято за уходы со страницы',
       splitTitle: 'Закройте второе окно', splitText: 'Работа выполняется только на весь экран. Закройте разделённый экран или плавающее окно и нажмите кнопку.',
       splitStart: 'Закройте второе окно (разделённый экран или плавающее окно) и нажмите «Начать» ещё раз.'
     },
@@ -241,6 +247,8 @@
       fsText: 'Жұмыс толық экранда орындалады. Одан шығу (басқа терезе, бөлінген экран, «Артқа» батырмасы) беттен кету болып саналады.',
       fsBtn: 'Жұмысқа оралу',
       penSplit: 'Экран бөлінген немесе қалқымалы терезе ашық',
+      subModo: '{cls} · 4 сұрақтан тұратын {n} контекст, әр сұрақта 5 жауап нұсқасы. Барлығы {wm}.',
+      ctx: 'Контекст', modo: 'МОДО', qShort: 'Сұрақ', penOne: 'Беттен шыққаны үшін алынды',
       splitTitle: 'Екінші терезені жабыңыз', splitText: 'Жұмыс тек толық экранда орындалады. Бөлінген экранды немесе қалқымалы терезені жабып, батырманы басыңыз.',
       splitStart: 'Екінші терезені (бөлінген экран немесе қалқымалы терезе) жабып, «Бастау» батырмасын қайта басыңыз.'
     }
@@ -262,7 +270,8 @@
     document.querySelectorAll('[data-l]').forEach(function (el) { el.classList.toggle('on', el.getAttribute('data-l') === lang); });
     if (info) {
       $('sTitle').textContent = info.title[lang];
-      $('sSub').textContent = t('sub', { cls: info.cls, tt: info.testTitle[lang], tm: pts(info.testMax), wt: info.wsTitle[lang], wm: pts(info.wsMax) });
+      $('sSub').textContent = info.testCount ? t('sub', { cls: info.cls, tt: info.testTitle[lang], tm: pts(info.testMax), wt: info.wsTitle[lang], wm: pts(info.wsMax) })
+        : t('subModo', { cls: info.cls, n: info.wsCount, wm: pts(info.wsMax) });
       $('wsInfo').innerHTML = t('wsInfo', { n: info.wsCount, wm: pts(info.wsMax) });
       document.title = info.title[lang];
     }
@@ -448,7 +457,8 @@
     setTimeout(updateCover, 0);
     if (v.stage === 'test' || v.stage === 'ws') {
       $('penCount').textContent = local[penKey()];
-      $('pos').textContent = (v.stage === 'test' ? t('q') : t('task')) + ' ' + (v.index + 1) + t('of') + v.total;
+      $('pos').textContent = (v.stage === 'test' ? t('q') : (v.kind === 'modo' ? t('ctx') : t('task'))) + ' ' + (v.index + 1) + t('of') + v.total;
+      document.querySelector('.steps').style.display = v.noTest ? 'none' : '';
       $('prog').style.width = (100 * v.index / v.total) + '%';
       $('err2').textContent = '';
       if (keep === undefined || keep === null) M = zeroM();
@@ -488,8 +498,16 @@
     $('waitPart').classList.add('hidden'); $('resPart').classList.remove('hidden');
     $('resTotal').textContent = r.total + t('of') + r.max;
     $('resTest').textContent = r.test.score + t('of') + r.test.max;
+    var noT = !r.test.max;
+    $('resTest').parentNode.style.display = noT ? 'none' : '';
+    $('rvTest').style.display = noT ? 'none' : '';
+    $('rvTest').previousElementSibling.style.display = noT ? 'none' : '';
+    $('rvWs').previousElementSibling.textContent = noT ? t('modo') : t('part2');
+    $('resWs').previousElementSibling.textContent = noT ? t('modo') : t('ws');
+    $('resWs').parentNode.style.display = noT ? 'none' : '';
+    $('resPen').previousElementSibling.textContent = noT ? t('penOne') : t('penBoth');
     $('resWs').textContent = r.ws.score + t('of') + r.ws.max;
-    $('resPen').textContent = '−' + r.test.pen + ' / −' + r.ws.pen;
+    $('resPen').textContent = r.test.max ? '−' + r.test.pen + ' / −' + r.ws.pen : '−' + r.ws.pen;
     var bt = $('rvTest'); bt.innerHTML = '';
     r.testReview.forEach(function (x, i) {
       var d = document.createElement('div'); d.className = 'rv';
@@ -546,7 +564,21 @@
     h.appendChild(document.createTextNode(tk.title));
     var p = document.createElement('span'); p.className = 'pts'; p.textContent = pts(tk.points); h.appendChild(p);
     card.appendChild(h);
-    var qt = document.createElement('div'); qt.className = 'qt'; qt.textContent = tk.text; card.appendChild(qt);
+    var qt = document.createElement('div'); qt.className = 'qt ctxt'; qt.textContent = tk.text; card.appendChild(qt);
+    if (tk.table && tk.table.rows && tk.table.rows.length) {
+      var dt = document.createElement('table'); dt.className = 't data';
+      if (tk.table.columns && tk.table.columns.length) {
+        var hr = document.createElement('tr');
+        tk.table.columns.forEach(function (c) { var th = document.createElement('th'); th.textContent = c; hr.appendChild(th); });
+        dt.appendChild(hr);
+      }
+      tk.table.rows.forEach(function (r) {
+        var tr = document.createElement('tr');
+        r.forEach(function (c) { var td = document.createElement('td'); td.textContent = c; tr.appendChild(td); });
+        dt.appendChild(tr);
+      });
+      card.appendChild(dt);
+    }
     function fieldEl(f, idx) {
       var el;
       if (f.kind === 'select') {
@@ -564,7 +596,28 @@
       if (f.unit) { var u = document.createElement('span'); u.className = 'unit'; u.textContent = ' ' + f.unit; wrap.appendChild(u); }
       return wrap;
     }
-    if (tk.layout === 'table') {
+    if (tk.layout === 'quiz') {
+      tk.rows.forEach(function (r, ri) {
+        var qq = document.createElement('div'); qq.className = 'qq';
+        var qh = document.createElement('div'); qh.className = 'qh'; qh.textContent = (ri + 1) + '. ' + r.label; qq.appendChild(qh);
+        r.fields.forEach(function (f) {
+          var idx = k++;
+          (f.options || []).forEach(function (o) {
+            var lab = document.createElement('label'); lab.className = 'opt';
+            var rb = document.createElement('input'); rb.type = 'radio'; rb.name = 'qq' + idx;
+            if (fields[idx] === String(o.id)) { rb.checked = true; lab.classList.add('sel'); }
+            rb.addEventListener('change', function () {
+              fields[idx] = String(o.id);
+              qq.querySelectorAll('.opt').forEach(function (el) { el.classList.remove('sel'); });
+              lab.classList.add('sel');
+            });
+            var sp = document.createElement('span'); sp.textContent = o.t;
+            lab.appendChild(rb); lab.appendChild(sp); qq.appendChild(lab);
+          });
+        });
+        card.appendChild(qq);
+      });
+    } else if (tk.layout === 'table') {
       var tbl = document.createElement('table'); tbl.className = 't';
       var thr = document.createElement('tr');
       tk.columns.forEach(function (c) { var th = document.createElement('th'); th.textContent = c; thr.appendChild(th); });
