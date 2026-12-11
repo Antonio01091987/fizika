@@ -86,6 +86,8 @@
   .rv { border-top:1px solid #eef0f5; padding:9px 0; font-size:15px; }
   .rv .ok { color:var(--ok); font-weight:700; } .rv .no { color:var(--bad); font-weight:700; }
   .rv .ans { color:#5b6478; margin-top:3px; }
+  .rv .sol { background:#f4f6fb; border-left:3px solid var(--c); border-radius:6px; padding:7px 10px; margin-top:7px; white-space:pre-line; font-size:14px; color:#1d2433; }
+  .rv .sol b { color:var(--c); }
   h3 { font-size:17px; margin:18px 0 4px; }
   @media (max-width:560px) {
     .card { padding:16px; }
@@ -207,7 +209,7 @@
       emptyAns: 'Вы ничего не ответили. ', partial: 'Заполнены не все поля, пустые не засчитываются. ',
       noBackQ: 'Вернуться к этому вопросу будет нельзя.', noBackT: 'Вернуться к этому заданию будет нельзя.',
       sendTest: 'Отправить тест?', sendWs: 'Отправить рабочий лист?', nextQ: 'Перейти к следующему вопросу?', nextT: 'Перейти к следующему заданию?',
-      yesSend: 'Да, отправить', yesNext: 'Да, дальше', no: 'Нет', number: 'число',
+      yesSend: 'Да, отправить', yesNext: 'Да, дальше', no: 'Нет', number: 'число', sol: 'Решение',
       newAsk: 'Начать новую работу?', newWait: 'QR-код этой работы исчезнет. Учитель уже отсканировал его?', newDone: 'Экран с результатом закроется.', yesNew: 'Да, новая работа',
       qrFail: 'QR-код не загрузился. Обновите страницу.',
       phoneOnly: 'Эту работу можно выполнять только с телефона. Откройте ссылку на своём телефоне.',
@@ -240,7 +242,7 @@
       emptyAns: 'Сіз ештеңе жауап бермедіңіз. ', partial: 'Барлық өріс толтырылмаған, бос өрістер есептелмейді. ',
       noBackQ: 'Бұл сұраққа қайта оралу мүмкін болмайды.', noBackT: 'Бұл тапсырмаға қайта оралу мүмкін болмайды.',
       sendTest: 'Тестті жіберу керек пе?', sendWs: 'Жұмыс парағын жіберу керек пе?', nextQ: 'Келесі сұраққа өту керек пе?', nextT: 'Келесі тапсырмаға өту керек пе?',
-      yesSend: 'Иә, жіберу', yesNext: 'Иә, әрі қарай', no: 'Жоқ', number: 'сан',
+      yesSend: 'Иә, жіберу', yesNext: 'Иә, әрі қарай', no: 'Жоқ', number: 'сан', sol: 'Шешуі',
       newAsk: 'Жаңа жұмысты бастау керек пе?', newWait: 'Бұл жұмыстың QR-коды жоғалады. Мұғалім оны сканерледі ме?', newDone: 'Нәтиже экраны жабылады.', yesNew: 'Иә, жаңа жұмыс',
       qrFail: 'QR-код жүктелмеді. Бетті жаңартыңыз.',
       phoneOnly: 'Бұл жұмысты тек телефоннан орындауға болады. Сілтемені өз телефоныңыздан ашыңыз.',
@@ -495,6 +497,12 @@
     catch (e) { box.textContent = t('qrFail'); }
   }
 
+  function addSol(d, text) {
+    if (!text) return;
+    var b = document.createElement('div'); b.className = 'sol';
+    var h = document.createElement('b'); h.textContent = '✏️ ' + t('sol') + ': '; b.appendChild(h);
+    b.appendChild(document.createTextNode('\n' + text)); d.appendChild(b);
+  }
   function renderResults(r) {
     $('waitPart').classList.add('hidden'); $('resPart').classList.remove('hidden');
     $('resTotal').textContent = r.total + t('of') + r.max;
@@ -517,7 +525,7 @@
       h.appendChild(mk); h.appendChild(document.createTextNode(x.q)); d.appendChild(h);
       var a = document.createElement('div'); a.className = 'ans';
       a.textContent = t('yourAns') + ': ' + (x.given || t('noAns')) + (x.ok ? '' : ' · ' + t('right') + ': ' + x.correct);
-      d.appendChild(a); bt.appendChild(d);
+      d.appendChild(a); addSol(d, x.sol); bt.appendChild(d);
     });
     var bw = $('rvWs'); bw.innerHTML = '';
     r.wsReview.forEach(function (x) {
@@ -527,6 +535,7 @@
       h.appendChild(mk); h.appendChild(document.createTextNode(x.title)); d.appendChild(h);
       var lines = x.empty ? [t('empty')] : (x.wrong.length ? x.wrong.map(function (w) { return w.label + ': ' + w.given + ' · ' + t('right') + ': ' + w.want; }) : [t('allRight')]);
       lines.forEach(function (s) { var a = document.createElement('div'); a.className = 'ans'; a.textContent = s; d.appendChild(a); });
+      addSol(d, x.sol);
       bw.appendChild(d);
     });
   }
